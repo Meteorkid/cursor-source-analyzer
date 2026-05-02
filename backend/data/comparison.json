@@ -1,0 +1,185 @@
+{
+  "title": "对比分析",
+  "description": "Cursor 与 Claude Code、VS Code、GitHub Copilot 的多维度对比分析。",
+  "tools": [
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "company": "Anysphere Inc.",
+      "type": "AI IDE",
+      "base": "VS Code fork",
+      "source": "official-docs",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "company": "Anthropic",
+      "type": "AI CLI",
+      "base": "独立终端工具",
+      "source": "official-docs",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "vscode-copilot",
+      "name": "VS Code + Copilot",
+      "company": "Microsoft / GitHub",
+      "type": "IDE + 插件",
+      "base": "VS Code + GitHub Copilot 扩展",
+      "source": "official-docs",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "windsurf",
+      "name": "Windsurf",
+      "company": "Codeium",
+      "type": "AI IDE",
+      "base": "VS Code fork",
+      "source": "inferred",
+      "confidence": "inferred"
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "architecture",
+      "name": "架构定位",
+      "description": "产品形态和基础架构",
+      "source": "inferred",
+      "confidence": "confirmed",
+      "comparison": [
+        { "tool": "cursor", "value": "VS Code 深度 fork，IDE 原生集成 AI" },
+        { "tool": "claude-code", "value": "独立 CLI 工具，终端优先" },
+        { "tool": "vscode-copilot", "value": "VS Code + 扩展插件" },
+        { "tool": "windsurf", "value": "VS Code fork，AI 原生集成" }
+      ]
+    },
+    {
+      "id": "codebase-understanding",
+      "name": "代码库理解",
+      "description": "如何理解和索引代码库",
+      "source": "inferred",
+      "confidence": "inferred",
+      "comparison": [
+        { "tool": "cursor", "value": "自动嵌入索引 + Merkle 树增量更新 + tree-sitter 分块" },
+        { "tool": "claude-code", "value": "基于文件读取的动态上下文，无预索引" },
+        { "tool": "vscode-copilot", "value": "基于当前文件 + 仓库上下文（Copilot Indexing）" },
+        { "tool": "windsurf", "value": "嵌入索引 + 代码库分析" }
+      ]
+    },
+    {
+      "id": "interaction-mode",
+      "name": "交互模式",
+      "description": "用户与 AI 交互的方式",
+      "source": "inferred",
+      "confidence": "inferred",
+      "comparison": [
+        { "tool": "cursor", "value": "GUI 为主，Chat / Composer / Agent / Cmd+K 四种模式" },
+        { "tool": "claude-code", "value": "CLI 对话，单一流程，支持 /loop 动态模式" },
+        { "tool": "vscode-copilot", "value": "GUI 侧边栏 + 内联建议 + Chat" },
+        { "tool": "windsurf", "value": "GUI 为主，Cascade 流式交互" }
+      ]
+    },
+    {
+      "id": "agent-capability",
+      "name": "Agent 能力",
+      "description": "自主执行多步骤任务的能力",
+      "source": "inferred",
+      "confidence": "inferred",
+      "comparison": [
+        { "tool": "cursor", "value": "Agent 模式：自主规划、终端执行、文件操作、MCP 工具" },
+        { "tool": "claude-code", "value": "Agent 循环：Bash、文件读写、子 Agent、MCP 工具" },
+        { "tool": "vscode-copilot", "value": "Copilot Agent：终端命令、文件编辑（较新功能）" },
+        { "tool": "windsurf", "value": "Cascade：多步推理、文件操作、终端执行" }
+      ]
+    },
+    {
+      "id": "model-support",
+      "name": "模型支持",
+      "description": "支持的 LLM 模型范围",
+      "source": "official-docs",
+      "confidence": "confirmed",
+      "comparison": [
+        { "tool": "cursor", "value": "Claude、GPT-4o、Gemini、DeepSeek 等 8+ 模型，支持自定义 Key" },
+        { "tool": "claude-code", "value": "Claude 系列（Sonnet、Opus、Haiku）" },
+        { "tool": "vscode-copilot", "value": "GPT-4o、Claude、Gemini（通过 Copilot 订阅）" },
+        { "tool": "windsurf", "value": "Claude、GPT-4o、自有模型" }
+      ]
+    },
+    {
+      "id": "extensibility",
+      "name": "扩展性",
+      "description": "工具和功能的扩展能力",
+      "source": "inferred",
+      "confidence": "inferred",
+      "comparison": [
+        { "tool": "cursor", "value": "VS Code 插件生态 + MCP 协议 + Rules 系统" },
+        { "tool": "claude-code", "value": "MCP 协议 + Hooks + 自定义命令 + Agent SDK" },
+        { "tool": "vscode-copilot", "value": "VS Code 插件生态 + Copilot Extensions" },
+        { "tool": "windsurf", "value": "VS Code 插件生态 + MCP" }
+      ]
+    },
+    {
+      "id": "indexing-system",
+      "name": "索引系统",
+      "description": "代码库索引和检索机制",
+      "source": "blog-post",
+      "confidence": "confirmed",
+      "comparison": [
+        { "tool": "cursor", "value": "Merkle 树 + tree-sitter + 嵌入向量 + simhash 去重" },
+        { "tool": "claude-code", "value": "无预索引，按需读取文件 + Grep/Find 搜索" },
+        { "tool": "vscode-copilot", "value": "Copilot Indexing（语义索引）" },
+        { "tool": "windsurf", "value": "嵌入索引 + 代码分析" }
+      ]
+    },
+    {
+      "id": "pricing",
+      "name": "定价模式",
+      "description": "产品定价和订阅方式",
+      "source": "official-docs",
+      "confidence": "confirmed",
+      "comparison": [
+        { "tool": "cursor", "value": "免费版（有限额度）/ Pro $20/月 / Business $40/月" },
+        { "tool": "claude-code", "value": "按 API 使用量计费，或包含在 Claude Max 订阅中" },
+        { "tool": "vscode-copilot", "value": "Copilot Free / Pro $10/月 / Business $19/月" },
+        { "tool": "windsurf", "value": "免费版 / Pro $15/月" }
+      ]
+    },
+    {
+      "id": "open-source",
+      "name": "开源程度",
+      "description": "源码开放和透明度",
+      "source": "inferred",
+      "confidence": "confirmed",
+      "comparison": [
+        { "tool": "cursor", "value": "闭源，基于 VS Code 开源核心构建" },
+        { "tool": "claude-code", "value": "CLI 工具闭源，但提供 Agent SDK（开源）" },
+        { "tool": "vscode-copilot", "value": "VS Code 开源，Copilot 扩展闭源" },
+        { "tool": "windsurf", "value": "闭源" }
+      ]
+    }
+  ],
+  "summary": {
+    "cursorStrengths": [
+      "最成熟的 AI IDE 集成体验",
+      "强大的代码库索引和语义检索",
+      "多模型支持，灵活切换",
+      "VS Code 插件生态兼容"
+    ],
+    "cursorWeaknesses": [
+      "闭源，无法自定义核心行为",
+      "索引大仓库时占用资源",
+      "部分功能与 VS Code Copilot 重叠"
+    ],
+    "claudeCodeStrengths": [
+      "终端原生，适合 CLI 工作流",
+      "Agent SDK 支持自定义 Agent",
+      "Claude 模型能力领先",
+      "MCP + Hooks 高度可扩展"
+    ],
+    "claudeCodeWeaknesses": [
+      "无 GUI，学习曲线较陡",
+      "无预索引，大代码库上下文受限",
+      "仅支持 Claude 模型"
+    ]
+  }
+}

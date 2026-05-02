@@ -1,0 +1,135 @@
+{
+  "title": "配置与扩展",
+  "description": "Cursor 的配置系统和扩展机制，包括 Rules 系统、MCP 集成、CLI 架构和权限沙箱。",
+  "sections": [
+    {
+      "id": "rules-system",
+      "name": "Rules 系统",
+      "description": "通过 .cursor/rules/ 目录配置项目级 AI 行为规则",
+      "source": "official-docs",
+      "confidence": "confirmed",
+      "ruleTypes": [
+        {
+          "type": "Always",
+          "description": "始终注入，适用于项目级全局规范",
+          "configExample": "alwaysApply: true",
+          "useCase": "代码风格、安全规范、项目约定"
+        },
+        {
+          "type": "Auto Attached",
+          "description": "按文件模式自动匹配",
+          "configExample": "globs: ['**/*.tsx']",
+          "useCase": "框架特定规则、组件规范、测试规范"
+        },
+        {
+          "type": "Agent Requested",
+          "description": "Agent 自主决定是否使用",
+          "configExample": "alwaysApply: false\ndescription: 'API 设计规范'",
+          "useCase": "架构指南、设计模式、API 规范"
+        },
+        {
+          "type": "Manual",
+          "description": "仅在用户显式引用时注入",
+          "configExample": "alwaysApply: false",
+          "useCase": "特定任务的详细指南、迁移文档"
+        }
+      ],
+      "mdcFormat": {
+        "description": "MDC（Markdown with metadata）格式",
+        "structure": [
+          "YAML frontmatter：description、globs、alwaysApply",
+          "Markdown 正文：规则内容，支持标题、列表、代码块"
+        ],
+        "example": "---\ndescription: React 组件规范\nglobs: ['**/*.tsx', '**/*.jsx']\nalwaysApply: false\n---\n\n# React 组件规范\n\n- 使用函数式组件\n- Props 使用 TypeScript interface 定义\n- 使用 Mantine 组件库"
+      }
+    },
+    {
+      "id": "mcp-integration",
+      "name": "MCP 集成",
+      "description": "Model Context Protocol 支持外部工具和数据源的标准化接入",
+      "source": "official-docs",
+      "confidence": "confirmed",
+      "features": ["标准协议", "工具扩展", "资源访问", "本地/远程服务器"],
+      "serverTypes": [
+        { "type": "stdio", "description": "本地进程，通过标准输入输出通信", "example": "文件系统、Git、数据库工具" },
+        { "type": "sse", "description": "远程服务器，通过 SSE 通信", "example": "云 API、SaaS 集成" }
+      ],
+      "configLocation": ".cursor/mcp.json",
+      "configExample": {
+        "mcpServers": {
+          "filesystem": {
+            "command": "npx",
+            "args": ["-y", "@modelcontextprotocol/server-filesystem", "/path"]
+          },
+          "github": {
+            "command": "npx",
+            "args": ["-y", "@modelcontextprotocol/server-github"],
+            "env": { "GITHUB_TOKEN": "..." }
+          }
+        }
+      },
+      "details": [
+        "MCP 服务器在 Cursor 启动时自动连接",
+        "工具在 Agent 模式下可被 AI 自主调用",
+        "资源（Resources）可被 @ 引用系统引用",
+        "支持权限控制，可限制工具的执行范围"
+      ]
+    },
+    {
+      "id": "cli-architecture",
+      "name": "CLI 架构",
+      "description": "Cursor 的命令行接口和后台进程架构",
+      "source": "inferred",
+      "confidence": "inferred",
+      "features": ["CLI 启动参数", "后台服务", "日志系统", "更新机制"],
+      "details": [
+        "cursor 命令支持打开文件、目录、diff 等参数",
+        "主进程管理多个子进程：渲染进程、扩展宿主、终端进程",
+        "日志存储在 ~/.cursor/logs/ 目录",
+        "自动更新通过 Electron 的 autoUpdater 实现",
+        "进程间通信使用 Electron IPC"
+      ]
+    },
+    {
+      "id": "permission-sandbox",
+      "name": "权限沙箱",
+      "description": "控制 AI Agent 的工具执行权限，防止越权操作",
+      "source": "official-docs",
+      "confidence": "confirmed",
+      "features": ["Yolo 模式", "自动审批", "权限分级", "操作确认"],
+      "permissionLevels": [
+        { "level": "自动允许", "description": "读取文件、搜索代码等只读操作", "examples": ["读文件", "搜索", "列出目录"] },
+        { "level": "需要确认", "description": "修改文件、执行命令等写操作", "examples": ["写文件", "运行命令", "安装依赖"] },
+        { "level": "始终拒绝", "description": "危险操作，需要用户明确授权", "examples": ["删除文件", "git push", "修改配置"] }
+      ],
+      "details": [
+        "Yolo 模式：跳过所有确认，Agent 完全自主执行",
+        "默认模式：写操作需要用户确认",
+        "每次确认可选择「本次允许」或「始终允许此类操作」",
+        "终端命令在沙箱环境中执行，可限制可访问的目录"
+      ]
+    },
+    {
+      "id": "editor-config",
+      "name": "编辑器配置",
+      "description": "Cursor 继承 VS Code 的配置体系并扩展 AI 相关设置",
+      "source": "official-docs",
+      "confidence": "confirmed",
+      "configFiles": [
+        { "file": ".cursorrules", "description": "旧版规则文件（已迁移到 .cursor/rules/）", "status": "deprecated" },
+        { "file": ".cursor/rules/*.mdc", "description": "新版规则目录，MDC 格式", "status": "active" },
+        { "file": ".cursor/mcp.json", "description": "MCP 服务器配置", "status": "active" },
+        { "file": ".cursorignore", "description": "忽略文件模式，不纳入索引", "status": "active" },
+        { "file": "settings.json", "description": "VS Code 兼容设置 + Cursor 扩展设置", "status": "active" }
+      ],
+      "aiSettings": [
+        { "key": "cursor.general.enableAI", "description": "启用/禁用 AI 功能" },
+        { "key": "cursor.chat.model", "description": "默认 Chat 模型" },
+        { "key": "cursor.completion.model", "description": "补全模型" },
+        { "key": "cursor.chat.openAIKey", "description": "自定义 OpenAI API Key" },
+        { "key": "cursor.chat.anthropicKey", "description": "自定义 Anthropic API Key" },
+        { "key": "cursor.indexing.maxFileSize", "description": "索引的最大文件大小" }
+      ]
+    }
+  ]
+}

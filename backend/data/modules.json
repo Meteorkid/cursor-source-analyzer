@@ -1,0 +1,141 @@
+{
+  "title": "核心模块",
+  "description": "Cursor 的 8 大核心功能模块及其技术实现细节。",
+  "modules": [
+    {
+      "id": "tab-completion",
+      "name": "Tab 智能补全",
+      "category": "AI 编辑",
+      "description": "基于当前上下文的多行代码补全，支持灰色预览文本和部分接受",
+      "technology": "自研补全模型 + 上下文窗口",
+      "source": "official-docs",
+      "confidence": "confirmed",
+      "features": ["多行补全", "灰色预览", "部分接受 (Ctrl+→)", "即时触发"],
+      "details": [
+        "补全触发基于光标位置和编辑上下文",
+        "使用较小的专用模型实现低延迟（<100ms）",
+        "支持通过 Tab 接受全部、Ctrl+→ 逐词接受",
+        "补全内容考虑当前文件、打开的标签页、最近编辑"
+      ]
+    },
+    {
+      "id": "agent-mode",
+      "name": "Agent 模式",
+      "category": "AI 编辑",
+      "description": "自主规划和执行多步骤编码任务的 AI Agent，可运行终端命令和修改文件",
+      "technology": "LLM 推理循环 + 工具调用",
+      "source": "official-docs",
+      "confidence": "confirmed",
+      "features": ["自主规划", "终端执行", "文件操作", "多步推理", "错误恢复"],
+      "details": [
+        "Agent 可自主决定执行步骤，无需逐步确认",
+        "内置工具：文件读写、终端命令、代码搜索、浏览器",
+        "支持 MCP 协议扩展外部工具",
+        "包含权限沙箱控制工具执行范围",
+        "对话式界面显示执行过程和中间结果"
+      ]
+    },
+    {
+      "id": "composer",
+      "name": "Composer",
+      "category": "AI 编辑",
+      "description": "多文件编辑的对话式界面，支持跨文件的代码生成和重构",
+      "technology": "多文件 diff + 流式编辑",
+      "source": "official-docs",
+      "confidence": "confirmed",
+      "features": ["多文件编辑", "@ 引用", "差异预览", "撤销检查点"],
+      "details": [
+        "支持同时修改多个文件的统一编辑会话",
+        "@ 引用系统可添加文件、文件夹、URL、文档等上下文",
+        "每次修改前自动创建检查点，支持一键撤销",
+        "流式显示每个文件的差异变化",
+        "可切换为 Agent 模式获得自主执行能力"
+      ]
+    },
+    {
+      "id": "inline-edit",
+      "name": "Cmd+K 内联编辑",
+      "category": "AI 编辑",
+      "description": "选中代码后通过 Cmd+K 快捷键进行内联 AI 编辑",
+      "technology": "选区上下文 + LLM 编辑",
+      "source": "official-docs",
+      "confidence": "confirmed",
+      "features": ["选区编辑", "内联 diff", "自然语言指令", "快速迭代"],
+      "details": [
+        "选中代码后按 Cmd+K 打开内联编辑输入框",
+        "输入自然语言描述期望的修改",
+        "生成的修改以内联 diff 形式预览",
+        "支持 Cmd+Shift+K 生成全新代码（非编辑）",
+        "编辑上下文包含选区周围的代码"
+      ]
+    },
+    {
+      "id": "codebase-index",
+      "name": "代码库索引",
+      "category": "索引检索",
+      "description": "自动索引整个代码库，支持语义搜索和嵌入检索",
+      "technology": "Merkle 树 + tree-sitter + 嵌入模型",
+      "source": "blog-post",
+      "confidence": "confirmed",
+      "features": ["自动索引", "增量更新", "语义搜索", "嵌入向量"],
+      "details": [
+        "使用 Merkle 树检测文件变更，实现增量索引",
+        "tree-sitter 进行语法感知的代码分块",
+        "嵌入模型将代码块转换为向量表示",
+        "simhash 用于检测相似内容避免重复索引",
+        "索引数据存储在本地 .cursor/ 目录"
+      ]
+    },
+    {
+      "id": "context-management",
+      "name": "上下文管理",
+      "category": "上下文",
+      "description": "Token 预算分配、@ 引用解析、语义检索结果组装",
+      "technology": "Token 计数器 + 预算分配器",
+      "source": "blog-post",
+      "confidence": "inferred",
+      "features": ["Token 预算", "@ 引用", "Rules 注入", "历史管理"],
+      "details": [
+        "总 Token 预算根据模型上下文窗口动态分配",
+        "@ 引用解析将文件、文件夹、URL 内容注入上下文",
+        "Rules 系统的匹配规则在上下文组装时注入",
+        "对话历史经过压缩和摘要以节省 Token",
+        "代码库检索结果根据相关性排序后注入"
+      ]
+    },
+    {
+      "id": "model-routing",
+      "name": "模型路由",
+      "category": "基础设施",
+      "description": "多 LLM 模型的调度和适配，支持快速切换",
+      "technology": "模型适配层 + 流式代理",
+      "source": "official-docs",
+      "confidence": "confirmed",
+      "features": ["多模型支持", "自定义 Key", "流式响应", "自动降级"],
+      "details": [
+        "支持 Claude 3.5 Sonnet、GPT-4o、Gemini Pro 等",
+        "用户可配置自己的 API Key",
+        "不同任务使用不同模型（补全用小模型，对话用大模型）",
+        "流式响应通过 SSE 代理转发到前端",
+        "模型不可用时自动降级到备选模型"
+      ]
+    },
+    {
+      "id": "rules-system",
+      "name": "Rules 系统",
+      "category": "配置",
+      "description": "通过 .cursor/rules/ 目录配置项目级 AI 行为规则",
+      "technology": "文件模式匹配 + 规则注入",
+      "source": "official-docs",
+      "confidence": "confirmed",
+      "features": ["项目级规则", "文件模式匹配", "Always/Auto/Agent 附加", "MDC 格式"],
+      "details": [
+        "规则文件存放在 .cursor/rules/ 目录下",
+        "支持 4 种附加类型：Always、Auto Attached、Agent Requested、Manual",
+        "使用 MDC（Markdown with metadata）格式编写",
+        "支持 glob 模式匹配特定文件自动附加规则",
+        "规则内容注入到 System Prompt 中指导 AI 行为"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "title": "Cursor AI 代码编辑器",
+  "subtitle": "基于 VS Code 的 AI 原生代码编辑器",
+  "description": "Cursor 是由 Anysphere Inc. 开发的 AI 代码编辑器，基于 VS Code 构建，深度集成了大语言模型能力，提供代码补全、Agent 自主编码、代码库语义检索等核心功能。",
+  "version": "0.45.x",
+  "company": "Anysphere Inc.",
+  "website": "https://cursor.com",
+  "source": "official-docs",
+  "confidence": "confirmed",
+  "metrics": [
+    {
+      "name": "用户规模",
+      "value": "100K+",
+      "description": "活跃开发者用户",
+      "source": "blog-post",
+      "confidence": "inferred"
+    },
+    {
+      "name": "支持模型",
+      "value": "8+",
+      "description": "Claude、GPT-4o、Gemini、DeepSeek 等",
+      "source": "official-docs",
+      "confidence": "confirmed"
+    },
+    {
+      "name": "上下文窗口",
+      "value": "200K tokens",
+      "description": "最大上下文窗口大小",
+      "source": "official-docs",
+      "confidence": "confirmed"
+    },
+    {
+      "name": "代码库索引",
+      "value": "实时",
+      "description": "Merkle 树 + 嵌入向量持续更新",
+      "source": "blog-post",
+      "confidence": "confirmed"
+    }
+  ],
+  "coreFeatures": [
+    {
+      "name": "Tab 智能补全",
+      "description": "基于上下文的多行代码补全，支持接受、拒绝和部分接受",
+      "status": "released",
+      "source": "official-docs",
+      "confidence": "confirmed"
+    },
+    {
+      "name": "Agent 模式",
+      "description": "自主规划和执行多步骤编码任务，可运行终端命令、读写文件",
+      "status": "released",
+      "source": "official-docs",
+      "confidence": "confirmed"
+    },
+    {
+      "name": "Composer",
+      "description": "多文件编辑的对话式界面，支持 @ 引用上下文",
+      "status": "released",
+      "source": "official-docs",
+      "confidence": "confirmed"
+    },
+    {
+      "name": "Cmd+K 内联编辑",
+      "description": "选中代码后通过快捷键进行内联 AI 编辑",
+      "status": "released",
+      "source": "official-docs",
+      "confidence": "confirmed"
+    },
+    {
+      "name": "代码库索引",
+      "description": "自动索引整个代码库，支持语义搜索和嵌入检索",
+      "status": "released",
+      "source": "official-docs",
+      "confidence": "confirmed"
+    },
+    {
+      "name": "Rules 系统",
+      "description": "通过 .cursor/rules/ 配置项目级 AI 行为规则",
+      "status": "released",
+      "source": "official-docs",
+      "confidence": "confirmed"
+    },
+    {
+      "name": "MCP 集成",
+      "description": "Model Context Protocol 支持外部工具和数据源",
+      "status": "released",
+      "source": "official-docs",
+      "confidence": "confirmed"
+    },
+    {
+      "name": "多模型切换",
+      "description": "支持在不同 LLM 之间快速切换，包括自定义 API Key",
+      "status": "released",
+      "source": "official-docs",
+      "confidence": "confirmed"
+    }
+  ],
+  "differentiators": [
+    {
+      "aspect": "架构定位",
+      "cursor": "VS Code 深度 fork，IDE 原生集成",
+      "claudeCode": "独立 CLI 工具，终端优先",
+      "source": "inferred",
+      "confidence": "inferred"
+    },
+    {
+      "aspect": "代码库理解",
+      "cursor": "自动嵌入索引 + Merkle 树增量更新",
+      "claudeCode": "基于文件读取的动态上下文",
+      "source": "inferred",
+      "confidence": "inferred"
+    },
+    {
+      "aspect": "交互模式",
+      "cursor": "GUI 为主，Chat/Composer/Agent 三种模式",
+      "claudeCode": "CLI 对话，单一流程",
+      "source": "inferred",
+      "confidence": "inferred"
+    },
+    {
+      "aspect": "扩展性",
+      "cursor": "VS Code 插件生态 + MCP + Rules",
+      "claudeCode": "MCP + Hooks + 自定义命令",
+      "source": "inferred",
+      "confidence": "inferred"
+    }
+  ]
+}

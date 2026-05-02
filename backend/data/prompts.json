@@ -1,0 +1,137 @@
+{
+  "title": "提示词工程",
+  "description": "Cursor 的提示词构建机制，包括 @ 引用系统、Rules 注入、上下文窗口管理和多模型适配。",
+  "sections": [
+    {
+      "id": "at-reference",
+      "name": "@ 引用系统",
+      "description": "通过 @ 前缀在对话中注入额外上下文，支持文件、文件夹、URL、文档等多种类型",
+      "source": "official-docs",
+      "confidence": "confirmed",
+      "references": [
+        { "type": "@file", "description": "引用单个文件内容，将文件全文注入上下文", "example": "@file:src/App.tsx" },
+        { "type": "@folder", "description": "引用文件夹，递归包含目录下所有文件", "example": "@folder:src/components/" },
+        { "type": "@web", "description": "引用网页 URL，抓取页面内容作为上下文", "example": "@web:https://docs.cursor.com" },
+        { "type": "@docs", "description": "引用预索引的文档库（如框架文档）", "example": "@docs:React" },
+        { "type": "@codebase", "description": "触发代码库语义检索，自动注入相关代码片段", "example": "@codebase" },
+        { "type": "@git", "description": "引用 Git diff 或 commit 信息", "example": "@git:diff" },
+        { "type": "@terminal", "description": "注入终端最近的输出内容", "example": "@terminal" },
+        { "type": "@notepad", "description": "引用项目 notepad 中的笔记", "example": "@notepad:architecture" }
+      ],
+      "details": [
+        "@ 引用在用户输入时通过自动补全提示，输入 @ 后弹出类型选择",
+        "引用内容在上下文组装阶段被解析并注入到 Prompt 中",
+        "大文件会根据 Token 预算进行裁剪，优先保留与用户问题相关的部分",
+        "@codebase 触发语义检索，从嵌入索引中查找最相关的代码片段"
+      ]
+    },
+    {
+      "id": "rules-injection",
+      "name": "Rules 注入机制",
+      "description": "项目级规则通过 .cursor/rules/ 目录配置，在上下文组装时注入到 System Prompt",
+      "source": "official-docs",
+      "confidence": "confirmed",
+      "ruleTypes": [
+        {
+          "type": "Always",
+          "description": "始终附加到每次对话，适用于项目级全局规则",
+          "trigger": "每次请求自动注入"
+        },
+        {
+          "type": "Auto Attached",
+          "description": "根据文件 glob 模式自动匹配，当上下文包含匹配文件时注入",
+          "trigger": "文件路径匹配 glob 模式",
+          "example": "*.tsx → React 组件规范"
+        },
+        {
+          "type": "Agent Requested",
+          "description": "Agent 模式下由 AI 自主决定是否使用，规则描述被注入供 AI 参考",
+          "trigger": "AI 根据任务需要自主选择"
+        },
+        {
+          "type": "Manual",
+          "description": "仅在用户通过 @rules 手动引用时注入",
+          "trigger": "用户显式 @rules 引用"
+        }
+      ],
+      "details": [
+        "规则文件使用 MDC（Markdown with metadata）格式",
+        "文件头部 YAML frontmatter 定义元数据：description、globs、alwaysApply",
+        "规则内容注入到 System Prompt 的专门区域",
+        "多条规则按优先级合并，避免冲突"
+      ]
+    },
+    {
+      "id": "context-window",
+      "name": "上下文窗口管理",
+      "description": "根据模型上下文窗口大小动态分配 Token 预算，优化信息密度",
+      "source": "blog-post",
+      "confidence": "inferred",
+      "budgetAllocation": [
+        { "category": "System Prompt", "percentage": "10-15%", "description": "基础指令、工具定义、角色设定" },
+        { "category": "Rules", "percentage": "5-10%", "description": "项目级规则注入" },
+        { "category": "@ 引用内容", "percentage": "20-30%", "description": "用户显式引用的文件、URL 等" },
+        { "category": "语义检索结果", "percentage": "15-25%", "description": "代码库索引检索的相关片段" },
+        { "category": "对话历史", "percentage": "15-20%", "description": "之前的对话轮次（经过压缩）" },
+        { "category": "用户消息", "percentage": "5-10%", "description": "当前用户输入" },
+        { "category": "预留缓冲", "percentage": "10%", "description": "为模型输出预留的空间" }
+      ],
+      "details": [
+        "总预算 = 模型上下文窗口 - 预期输出长度",
+        "各部分按优先级分配，溢出时从低优先级裁剪",
+        "对话历史使用滑动窗口 + 摘要压缩",
+        "大文件注入前先进行相关性排序，只保留最相关的片段"
+      ]
+    },
+    {
+      "id": "multi-model-prompt",
+      "name": "多模型 Prompt 适配",
+      "description": "不同 LLM 模型需要不同的 prompt 格式和工具定义方式",
+      "source": "blog-post",
+      "confidence": "inferred",
+      "adaptations": [
+        {
+          "model": "Claude",
+          "features": ["XML 标签结构化", "长上下文支持 (200K)", "工具定义使用 JSON Schema"],
+          "promptStyle": "System prompt 使用 XML 标签分隔不同部分"
+        },
+        {
+          "model": "GPT-4o",
+          "features": ["Function Calling", "JSON Mode", "System/User/Assistant 角色"],
+          "promptStyle": "使用 function calling 格式定义工具"
+        },
+        {
+          "model": "Gemini",
+          "features": ["多模态输入", "长上下文 (1M tokens)", "Safety Settings"],
+          "promptStyle": "适配 Google AI Studio 的 prompt 格式"
+        }
+      ],
+      "details": [
+        "Cursor 维护一个模型适配层，将统一的内部表示转换为各模型的原生格式",
+        "工具定义需要适配不同模型的 function calling 协议",
+        "流式响应通过 SSE 代理统一处理，屏蔽模型差异",
+        "部分模型特性（如 Claude 的 XML）会在适配层中利用"
+      ]
+    },
+    {
+      "id": "system-prompt-structure",
+      "name": "System Prompt 结构",
+      "description": "Cursor 的 System Prompt 组成结构（基于可观测行为推断）",
+      "source": "inferred",
+      "confidence": "inferred",
+      "components": [
+        { "name": "角色定义", "description": "定义 AI 为代码助手的角色和行为边界" },
+        { "name": "工具描述", "description": "可用工具的 JSON Schema 定义（文件操作、终端、搜索等）" },
+        { "name": "Rules 注入区", "description": "项目级规则内容，从 .cursor/rules/ 加载" },
+        { "name": "上下文片段", "description": "@ 引用和语义检索结果的格式化注入" },
+        { "name": "行为约束", "description": "安全策略、输出格式要求、代码风格指南" },
+        { "name": "环境信息", "description": "当前文件、语言、框架、操作系统等环境上下文" }
+      ],
+      "details": [
+        "System Prompt 是动态组装的，每次请求根据上下文不同而变化",
+        "Rules 和 @ 引用的优先级高于通用行为约束",
+        "工具定义随模式变化：Chat 模式无终端工具，Agent 模式包含全部工具"
+      ]
+    }
+  ]
+}

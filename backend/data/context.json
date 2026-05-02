@@ -1,0 +1,121 @@
+{
+  "title": "上下文管理",
+  "description": "Cursor 的上下文管理系统，负责 Token 预算分配、语义检索、@ 引用解析和 Rules 匹配。",
+  "components": [
+    {
+      "id": "token-budget",
+      "name": "Token 预算分配器",
+      "description": "根据模型上下文窗口动态分配 Token 预算，最大化信息密度",
+      "source": "blog-post",
+      "confidence": "inferred",
+      "features": ["动态预算", "优先级裁剪", "预留缓冲", "多模型适配"],
+      "allocation": [
+        { "category": "System Prompt", "priority": 1, "percentage": "10-15%", "description": "基础指令和工具定义，不可裁剪" },
+        { "category": "Rules", "priority": 2, "percentage": "5-10%", "description": "项目级规则，Always 类型不可裁剪" },
+        { "category": "@ 引用", "priority": 3, "percentage": "20-30%", "description": "用户显式引用，高优先级保留" },
+        { "category": "语义检索", "priority": 4, "percentage": "15-25%", "description": "代码库检索结果，按相关性裁剪" },
+        { "category": "对话历史", "priority": 5, "percentage": "15-20%", "description": "历史轮次，可压缩和摘要" },
+        { "category": "用户消息", "priority": 6, "percentage": "5-10%", "description": "当前输入，通常较短" }
+      ],
+      "details": [
+        "总预算 = 模型上下文窗口 × 0.85（预留 15% 给输出）",
+        "预算不足时从低优先级开始裁剪",
+        "对话历史使用滑动窗口：保留最近 N 轮 + 更早轮次的摘要",
+        "大文件注入前先按相关性排序，只取 top-K 片段"
+      ]
+    },
+    {
+      "id": "at-reference-parser",
+      "name": "@ 引用解析器",
+      "description": "解析用户输入中的 @ 引用，加载对应内容并注入上下文",
+      "source": "official-docs",
+      "confidence": "confirmed",
+      "supportedTypes": [
+        { "type": "@file", "loader": "文件系统读取", "truncation": "按 Token 预算裁剪" },
+        { "type": "@folder", "loader": "递归目录遍历", "truncation": "按文件优先级排序后裁剪" },
+        { "type": "@web", "loader": "HTTP 抓取 + Readability", "truncation": "提取正文后裁剪" },
+        { "type": "@docs", "loader": "预索引文档检索", "truncation": "按相关性取 top-K" },
+        { "type": "@codebase", "loader": "语义检索管线", "truncation": "向量搜索 + 重排序" },
+        { "type": "@git", "loader": "Git 命令执行", "truncation": "diff 结果裁剪" },
+        { "type": "@terminal", "loader": "终端缓冲区读取", "truncation": "最近 N 行" }
+      ],
+      "details": [
+        "解析在用户输入完成后立即执行，不阻塞输入",
+        "大文件的裁剪策略：保留与用户消息最相关的片段",
+        "@folder 会生成文件树概览 + 关键文件内容",
+        "@web 内容经过 Readability 提取，去除导航和广告"
+      ]
+    },
+    {
+      "id": "rules-matcher",
+      "name": "Rules 匹配引擎",
+      "description": "根据当前上下文（文件路径、任务类型）匹配适用的项目规则",
+      "source": "official-docs",
+      "confidence": "confirmed",
+      "matchingStrategies": [
+        { "strategy": "Always", "description": "无条件匹配，始终注入", "trigger": "每次请求" },
+        { "strategy": "Auto Attached", "description": "文件路径 glob 匹配", "trigger": "上下文包含匹配文件" },
+        { "strategy": "Agent Requested", "description": "AI 自主判断", "trigger": "Agent 根据任务决定" },
+        { "strategy": "Manual", "description": "用户显式引用", "trigger": "@rules 引用" }
+      ],
+      "details": [
+        "glob 模式使用 minimatch 语法，如 **/*.tsx、src/components/**",
+        "Auto Attached 规则在文件被 @file 引用或被编辑时触发",
+        "多条规则合并时按文件路径特异性排序（更具体的规则优先）",
+        "规则冲突时以更具体的规则为准"
+      ]
+    },
+    {
+      "id": "history-manager",
+      "name": "对话历史管理器",
+      "description": "管理多轮对话历史，支持压缩、摘要和滑动窗口",
+      "source": "blog-post",
+      "confidence": "inferred",
+      "features": ["滑动窗口", "自动摘要", "工具结果裁剪", "分支管理"],
+      "details": [
+        "保留最近 N 轮完整对话（N 根据 Token 预算动态调整）",
+        "更早的对话轮次被压缩为摘要，保留关键决策和上下文",
+        "工具调用的结果（如文件内容）在使用后被裁剪为摘要",
+        "Agent 模式下的中间步骤会被选择性保留",
+        "对话分支（用户撤销后重新提问）正确管理上下文"
+      ]
+    },
+    {
+      "id": "retrieval-reranker",
+      "name": "检索重排序器",
+      "description": "对语义检索的初步结果进行精排，提升注入上下文的相关性",
+      "source": "blog-post",
+      "confidence": "inferred",
+      "features": ["双阶段检索", "语义精排", "多样性控制", "去重过滤"],
+      "details": [
+        "第一阶段：向量 ANN 检索 top-K 候选（K=50-100）",
+        "第二阶段：重排序模型对候选精排，考虑查询-文档相关性和文档间多样性",
+        "最终取 top-N 注入上下文（N 根据 Token 预算确定）",
+        "相似度过低的结果被过滤，避免噪声干扰"
+      ]
+    }
+  ],
+  "flow": {
+    "name": "上下文组装流程",
+    "description": "从用户消息到最终 Prompt 的完整组装过程",
+    "source": "blog-post",
+    "confidence": "inferred",
+    "steps": [
+      { "id": "ctx-1", "label": "接收消息", "description": "获取用户输入和元数据" },
+      { "id": "ctx-2", "label": "解析 @ 引用", "description": "提取并加载所有 @ 引用内容" },
+      { "id": "ctx-3", "label": "匹配 Rules", "description": "根据文件模式匹配规则" },
+      { "id": "ctx-4", "label": "语义检索", "description": "用查询搜索代码库索引" },
+      { "id": "ctx-5", "label": "重排序", "description": "对检索结果精排" },
+      { "id": "ctx-6", "label": "预算分配", "description": "按优先级分配 Token" },
+      { "id": "ctx-7", "label": "组装 Prompt", "description": "生成最终发送给 LLM 的 Prompt" }
+    ],
+    "connections": [
+      { "source": "ctx-1", "target": "ctx-2" },
+      { "source": "ctx-2", "target": "ctx-3" },
+      { "source": "ctx-3", "target": "ctx-4" },
+      { "source": "ctx-4", "target": "ctx-5" },
+      { "source": "ctx-5", "target": "ctx-6" },
+      { "source": "ctx-6", "target": "ctx-7" }
+    ]
+  }
+}

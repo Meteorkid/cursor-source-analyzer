@@ -1,0 +1,115 @@
+{
+  "title": "Cursor 架构总览",
+  "description": "Cursor 采用 4 层架构设计，基于 VS Code 构建，逐层叠加 AI 能力。",
+  "layers": [
+    {
+      "id": "vscode-base",
+      "name": "VS Code 基础层",
+      "color": "#4A90D9",
+      "description": "基于 VS Code 开源核心，提供编辑器、终端、扩展系统等基础能力",
+      "source": "official-docs",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "ai-integration",
+      "name": "AI 集成层",
+      "color": "#7C3AED",
+      "description": "LLM 路由、多模型适配、流式推理、上下文组装",
+      "source": "blog-post",
+      "confidence": "inferred"
+    },
+    {
+      "id": "indexing-retrieval",
+      "name": "索引检索层",
+      "color": "#059669",
+      "description": "代码库索引、嵌入向量、语义检索、Merkle 树增量更新",
+      "source": "blog-post",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "agent-orchestration",
+      "name": "Agent 编排层",
+      "color": "#DC2626",
+      "description": "任务规划、工具调用、终端执行、多步推理循环",
+      "source": "official-docs",
+      "confidence": "confirmed"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "vscode-core",
+      "label": "VS Code Core",
+      "layer": "vscode-base",
+      "description": "Monaco 编辑器、工作区管理、文件系统、终端集成"
+    },
+    {
+      "id": "extension-system",
+      "label": "扩展系统",
+      "layer": "vscode-base",
+      "description": "VS Code Extension API 兼容，支持现有插件生态"
+    },
+    {
+      "id": "llm-router",
+      "label": "LLM 路由器",
+      "layer": "ai-integration",
+      "description": "多模型调度：Claude、GPT-4o、Gemini、自定义端点"
+    },
+    {
+      "id": "context-assembler",
+      "label": "上下文组装器",
+      "layer": "ai-integration",
+      "description": "Token 预算分配、@ 引用解析、Rules 注入、历史管理"
+    },
+    {
+      "id": "prompt-engine",
+      "label": "提示词引擎",
+      "layer": "ai-integration",
+      "description": "System Prompt 构建、多模型 prompt 适配、工具定义"
+    },
+    {
+      "id": "embedding-pipeline",
+      "label": "嵌入管线",
+      "layer": "indexing-retrieval",
+      "description": "tree-sitter 分块 → 嵌入模型 → 向量存储"
+    },
+    {
+      "id": "merkle-tree",
+      "label": "Merkle 树",
+      "layer": "indexing-retrieval",
+      "description": "文件变更检测、增量索引、simhash 复用"
+    },
+    {
+      "id": "semantic-search",
+      "label": "语义检索",
+      "layer": "indexing-retrieval",
+      "description": "向量相似度搜索、重排序、上下文片段组装"
+    },
+    {
+      "id": "task-planner",
+      "label": "任务规划器",
+      "layer": "agent-orchestration",
+      "description": "任务分解、步骤规划、条件分支、循环控制"
+    },
+    {
+      "id": "tool-executor",
+      "label": "工具执行器",
+      "layer": "agent-orchestration",
+      "description": "文件读写、终端命令、搜索替换、MCP 工具调用"
+    }
+  ],
+  "edges": [
+    { "source": "vscode-core", "target": "extension-system", "label": "扩展 API" },
+    { "source": "vscode-core", "target": "context-assembler", "label": "编辑器上下文" },
+    { "source": "extension-system", "target": "tool-executor", "label": "工具注册" },
+    { "source": "llm-router", "target": "prompt-engine", "label": "模型选择" },
+    { "source": "context-assembler", "target": "prompt-engine", "label": "组装上下文" },
+    { "source": "prompt-engine", "target": "task-planner", "label": "生成计划" },
+    { "source": "embedding-pipeline", "target": "merkle-tree", "label": "变更检测" },
+    { "source": "embedding-pipeline", "target": "semantic-search", "label": "向量索引" },
+    { "source": "semantic-search", "target": "context-assembler", "label": "检索结果" },
+    { "source": "merkle-tree", "target": "embedding-pipeline", "label": "增量触发" },
+    { "source": "task-planner", "target": "tool-executor", "label": "执行步骤" },
+    { "source": "tool-executor", "target": "vscode-core", "label": "文件/终端" },
+    { "source": "tool-executor", "target": "task-planner", "label": "执行结果" }
+  ]
+}

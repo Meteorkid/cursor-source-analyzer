@@ -1,0 +1,128 @@
+{
+  "title": "代码库索引",
+  "description": "Cursor 的代码库索引系统，包括 Merkle 树变更检测、tree-sitter 语法分块、嵌入管线和语义检索。",
+  "components": [
+    {
+      "id": "merkle-tree",
+      "name": "Merkle 树变更检测",
+      "description": "使用 Merkle 树（哈希树）高效检测代码库中的文件变更，实现增量索引",
+      "technology": "SHA-256 哈希 + 树形结构",
+      "source": "blog-post",
+      "confidence": "confirmed",
+      "features": ["增量检测", "O(log n) 变更定位", "文件级粒度", "目录结构感知"],
+      "details": [
+        "每个文件计算 SHA-256 哈希，目录节点哈希为子节点哈希的组合",
+        "文件变更时只需更新从叶节点到根节点的路径上的哈希",
+        "通过比较两棵 Merkle 树可以快速找出所有变更的文件",
+        "索引数据存储在 .cursor/ 目录下，不提交到版本控制"
+      ]
+    },
+    {
+      "id": "tree-sitter",
+      "name": "tree-sitter 语法分块",
+      "description": "使用 tree-sitter 进行语法感知的代码解析，按语义边界（函数、类、模块）分块",
+      "technology": "tree-sitter 增量解析器",
+      "source": "blog-post",
+      "confidence": "confirmed",
+      "features": ["语法感知", "增量解析", "多语言支持", "AST 级分块"],
+      "details": [
+        "tree-sitter 提供精确的语法树，支持增量更新",
+        "代码按函数、类、接口等语义单元分块，而非简单按行分割",
+        "每个块保留完整的上下文信息（所属类、导入语句等）",
+        "支持 40+ 编程语言的语法定义",
+        "分块大小经过优化，平衡检索精度和上下文完整性"
+      ]
+    },
+    {
+      "id": "embedding-pipeline",
+      "name": "嵌入管线",
+      "description": "将代码块转换为向量表示的完整管线，包括预处理、模型调用和后处理",
+      "technology": "嵌入模型 + 向量量化",
+      "source": "blog-post",
+      "confidence": "inferred",
+      "stages": [
+        { "stage": "预处理", "description": "代码清洗、注释提取、上下文增强" },
+        { "stage": "分块", "description": "tree-sitter AST 分块 + 滑动窗口" },
+        { "stage": "去重", "description": "simhash 检测相似内容，避免重复嵌入" },
+        { "stage": "嵌入生成", "description": "调用嵌入模型生成向量（维度通常 768-1536）" },
+        { "stage": "向量量化", "description": "可选的向量压缩以减少存储和加速检索" },
+        { "stage": "索引构建", "description": "构建 HNSW 或 IVF 索引加速相似度搜索" }
+      ],
+      "details": [
+        "嵌入模型可以是自研的或使用 OpenAI/Cohere 等商用模型",
+        "代码块在嵌入前会添加文件路径、语言等元数据作为上下文",
+        "增量更新：只对变更的代码块重新嵌入，复用未变更的向量",
+        "嵌入向量存储在本地向量数据库中"
+      ]
+    },
+    {
+      "id": "simhash",
+      "name": "simhash 去重",
+      "description": "使用 simhash 算法检测相似代码内容，避免重复索引和冗余检索",
+      "technology": "simhash 局部敏感哈希",
+      "source": "blog-post",
+      "confidence": "confirmed",
+      "features": ["近似去重", "O(1) 比较", "容忍小差异", "高效存储"],
+      "details": [
+        "simhash 将文本映射为固定长度的指纹，相似文本的指纹相近",
+        "通过汉明距离判断两个代码块是否相似",
+        "阈值内的相似块只保留一个代表进行嵌入",
+        "特别适用于复制粘贴、模板代码、相似实现等场景"
+      ]
+    },
+    {
+      "id": "semantic-search",
+      "name": "语义检索",
+      "description": "基于向量相似度的代码检索，将自然语言查询转换为向量进行匹配",
+      "technology": "余弦相似度 + 重排序",
+      "source": "blog-post",
+      "confidence": "confirmed",
+      "features": ["语义匹配", "跨语言检索", "重排序", "上下文片段组装"],
+      "details": [
+        "用户查询经嵌入模型转换为查询向量",
+        "在向量索引中执行近似最近邻（ANN）搜索",
+        "初检结果经过重排序模型精排，提升相关性",
+        "检索结果包含代码块及其文件路径、函数名等元数据",
+        "结果根据 Token 预算裁剪后注入上下文"
+      ]
+    },
+    {
+      "id": "content-proof",
+      "name": "内容证明安全",
+      "description": "确保索引内容不会通过 AI 响应泄露给其他用户或项目",
+      "technology": "内容隔离 + 输出过滤",
+      "source": "blog-post",
+      "confidence": "inferred",
+      "features": ["项目隔离", "本地存储", "无云端同步", "输出过滤"],
+      "details": [
+        "索引数据存储在本地 .cursor/ 目录，不上传到云端",
+        "每个项目的索引完全独立，不共享",
+        "AI 响应基于当前项目的上下文生成，不会引用其他项目的内容",
+        "嵌入模型调用时只发送代码片段，不发送完整文件"
+      ]
+    }
+  ],
+  "pipeline": {
+    "name": "索引构建管线",
+    "description": "从文件变更到可检索向量的完整流程",
+    "source": "blog-post",
+    "confidence": "confirmed",
+    "steps": [
+      { "id": "p-1", "label": "文件监控", "description": "监听文件系统变更事件" },
+      { "id": "p-2", "label": "Merkle 比较", "description": "对比 Merkle 树识别变更文件" },
+      { "id": "p-3", "label": "AST 解析", "description": "tree-sitter 语法解析" },
+      { "id": "p-4", "label": "语义分块", "description": "按函数/类边界分块" },
+      { "id": "p-5", "label": "simhash 去重", "description": "检测并去除相似块" },
+      { "id": "p-6", "label": "嵌入生成", "description": "调用嵌入模型" },
+      { "id": "p-7", "label": "向量存储", "description": "写入本地向量数据库" }
+    ],
+    "connections": [
+      { "source": "p-1", "target": "p-2" },
+      { "source": "p-2", "target": "p-3" },
+      { "source": "p-3", "target": "p-4" },
+      { "source": "p-4", "target": "p-5" },
+      { "source": "p-5", "target": "p-6" },
+      { "source": "p-6", "target": "p-7" }
+    ]
+  }
+}
