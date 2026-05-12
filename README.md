@@ -1,3 +1,5 @@
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
+
 # Cursor Source Analyzer
 
 交互式可视化分析 Cursor AI 代码编辑器的内部架构、AI 集成机制、代码库索引系统和上下文管理。
