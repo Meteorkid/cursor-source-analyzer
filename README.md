@@ -14,6 +14,12 @@
 - 深色 / 浅色主题切换
 - 所有数据项标注来源与置信度
 
+## 截图
+
+### 项目概览
+
+![Cursor Analyzer 概览](docs/screenshots/cursor-analyzer-overview.png)
+
 ## 分析维度
 
 | 页面 | 内容 |
