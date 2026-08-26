@@ -6,6 +6,8 @@
 
 > **注意：** Cursor 是闭源产品，本项目所有分析基于官方文档、博客文章和可观测行为，非逆向工程。
 
+> 下载 · 文档 · 更新：<https://www.imagentx.top/zh/products/cursor-source-analyzer>
+
 ## 功能
 
 - 9 个分析维度，覆盖 Cursor 核心架构
