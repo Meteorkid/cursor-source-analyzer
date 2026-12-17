@@ -10,6 +10,11 @@ import {
   useMantineColorScheme,
   Kbd,
   Box,
+  Alert,
+  Button,
+  Center,
+  Code,
+  Stack,
 } from '@mantine/core';
 import {
   IconSun,
@@ -48,11 +53,30 @@ const navItems = [
   { label: '对比分析', path: '/comparison', icon: IconArrowsLeftRight },
 ];
 
+interface LicenseStatus {
+  officialBuild: boolean;
+  allowed: boolean;
+  mode: string;
+  message: string;
+  activationCommand?: string;
+  expiresAt?: string | null;
+}
+
 export default function App() {
   const navigate = useNavigate();
   const location = useLocation();
   const { colorScheme, toggleColorScheme } = useMantineColorScheme();
   const [searchOpened, setSearchOpened] = useState(false);
+  const [license, setLicense] = useState<LicenseStatus | null>(null);
+
+  const checkLicense = () => {
+    fetch('/api/license/status')
+      .then((res) => res.json())
+      .then((data: LicenseStatus) => setLicense(data))
+      .catch(() => setLicense(null)); // 后端不可达时不误锁，页面本身会显示加载错误
+  };
+
+  useEffect(checkLicense, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -65,8 +89,30 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  if (license && !license.allowed) {
+    return (
+      <Center h="100vh" p="md">
+        <Stack maw={560} gap="md">
+          <Title order={2}>试用已结束，功能已锁定</Title>
+          <Text>{license.message}</Text>
+          <Text size="sm" c="dimmed">
+            本地配置已保留，不会被删除。购买官方包激活码后，在项目目录运行下面的命令即可激活本机
+            （最多 3 台设备，可解绑换机），激活后重启服务并刷新本页。
+          </Text>
+          {license.activationCommand && <Code block>{license.activationCommand}</Code>}
+          <Button onClick={checkLicense}>我已激活，重新检查</Button>
+        </Stack>
+      </Center>
+    );
+  }
+
   return (
     <>
+      {license?.officialBuild && license.mode !== 'activated' && (
+        <Alert color={license.mode === 'offline-grace' ? 'orange' : 'blue'} radius={0}>
+          {license.message}
+        </Alert>
+      )}
       <AppShell
         navbar={{ width: 260, breakpoint: 'sm' }}
         padding="md"
