@@ -25,3 +25,8 @@ Thumbs.db
 # Env
 .env
 .env.local
+
+# Official-package marker / local license state (never commit)
+official-build.json
+backend/official-build.json
+license.json

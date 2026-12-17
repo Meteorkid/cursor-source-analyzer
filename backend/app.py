@@ -3,8 +3,32 @@ import os
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 
+from license_client import LicenseClient
+
 app = Flask(__name__)
 CORS(app)
+
+# 官方包才启用 7 天试用/激活锁定；MIT 自行构建不受限制（见 license_client）。
+license_client = LicenseClient()
+
+
+@app.before_request
+def enforce_license():
+    if not request.path.startswith("/api/") or request.path == "/api/license/status":
+        return None
+    status = license_client.ensure()
+    if status["allowed"]:
+        return None
+    return jsonify({
+        "error": "license_locked",
+        "message": status["message"],
+        "activationCommand": status.get("activationCommand"),
+    }), 403
+
+
+@app.route("/api/license/status")
+def license_status():
+    return jsonify(license_client.ensure())
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 

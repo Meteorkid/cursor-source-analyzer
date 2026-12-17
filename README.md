@@ -115,6 +115,34 @@ cursor-source-analyzer/
 
 所有页面内容从 `backend/data/*.json` 加载，前后端通过 REST API 通信。修改数据只需编辑 JSON 文件，无需改前端代码。
 
+## 授权说明（MIT 源码与官方包）
+
+本项目源码以 **MIT 许可证**开放：自行克隆、构建和运行不受任何试用或激活限制，
+也不需要激活码。
+
+收费的是**官方包**（打包分发、激活授权与支持服务），不是源码本身：
+
+- 官方包首次运行自动领取 **7 天试用**；试用到期后功能锁定，但本地配置保留，
+  激活命令入口始终可用。
+- 购买后用激活码激活本机（建议价 ¥6.9，待确认，以
+  [产品页](https://www.imagentx.top/zh/products/cursor-source-analyzer) 为准）：
+
+  ```bash
+  python3 backend/license_client.py activate <激活码>
+  python3 backend/license_client.py status       # 查看试用/激活状态
+  python3 backend/license_client.py refresh      # 联网刷新授权
+  python3 backend/license_client.py deactivate   # 解绑本机，释放设备名额
+  ```
+
+- 一个激活码最多激活 **3 台设备**，可解绑换机。
+- 正式授权的离线 lease 最长 **7 天**：离线期间可用，到期需联网刷新（在线时自动刷新）。
+  服务器明确拒绝（如授权被撤销）时会立即锁定并给出中文提示。
+- 授权服务地址默认 `https://www.imagentx.top/api/software-licenses`，
+  可用环境变量 `CURSOR_SOURCE_ANALYZER_LICENSE_BASE_URL` 覆盖；客户端不含任何密钥。
+- 官方包与自行构建的区分：官方包打包时设置
+  `CURSOR_SOURCE_ANALYZER_OFFICIAL_BUILD=1`（或随包放入 `official-build.json` 标记文件，
+  该文件不进源码仓库）；没有标记即为自行构建，不启用试用/激活。
+
 ## License
 
 MIT
